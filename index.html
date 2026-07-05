@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neck Relief — Guided Stiff Neck Routine</title>
+<style>
+  :root {
+    --bg: #f2f6f7;
+    --card: #ffffff;
+    --ink: #1e3236;
+    --muted: #6b8388;
+    --accent: #0e8f83;
+    --accent-soft: #d7efec;
+    --accent-deep: #0a6e65;
+    --warn: #e0873a;
+    --rest: #5b8def;
+    --rest-deep: #3a6bd6;
+    --ring-track: #e3edee;
+    --shadow: 0 10px 30px rgba(20, 60, 65, 0.10);
+    --radius: 18px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 24px 16px 48px;
+  }
+  .app { width: 100%; max-width: 960px; }
+
+  header { text-align: center; margin-bottom: 20px; }
+  header h1 { font-size: 1.7rem; letter-spacing: -0.02em; }
+  header h1 span { color: var(--accent); }
+  header p { color: var(--muted); margin-top: 4px; font-size: 0.95rem; }
+
+  .stats {
+    display: flex; justify-content: center; gap: 12px; margin-top: 12px; flex-wrap: wrap;
+  }
+  .stat {
+    background: var(--card); border-radius: 999px; padding: 6px 16px;
+    font-size: 0.85rem; color: var(--muted); box-shadow: var(--shadow);
+  }
+  .stat b { color: var(--ink); }
+
+  .layout { display: grid; grid-template-columns: 1fr 340px; gap: 20px; align-items: start; }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--card); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 24px;
+  }
+
+  /* ---------- main session panel ---------- */
+  .session { text-align: center; }
+
+  .figure-wrap { position: relative; margin: 0 auto 8px; width: 240px; height: 220px; }
+  svg.figure { width: 100%; height: 100%; }
+  #headGroup, #shoulderGroup, #armGroup, #faceGroup {
+    transition: transform 1.1s cubic-bezier(.45,.05,.35,1);
+    transform-box: fill-box;
+  }
+  #headGroup { transform-origin: 50% 92%; }
+  #shoulderGroup { transform-origin: 50% 50%; }
+  #armGroup { transform-origin: 20% 10%; opacity: 0; transition: opacity .6s, transform 1.1s cubic-bezier(.45,.05,.35,1); }
+
+  /* ---------- pose demo animations ----------
+     Each pose loops: move into position, hold briefly, return to neutral,
+     so the figure keeps demonstrating the movement during the step. */
+
+  .figure[data-pose="neutral"] #shoulderGroup { animation: k-breathe 3.2s ease-in-out infinite; }
+  @keyframes k-breathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
+
+  .figure[data-pose="roll"] #shoulderGroup { animation: k-roll 2.2s ease-in-out infinite; }
+  .figure[data-pose="roll"] #headGroup { animation: k-roll-head 2.2s ease-in-out infinite; }
+  @keyframes k-roll {
+    0%   { transform: translate(0, 0); }
+    25%  { transform: translate(4px, -6px); }
+    50%  { transform: translate(0, -10px); }
+    75%  { transform: translate(-4px, -6px); }
+    100% { transform: translate(0, 0); }
+  }
+  @keyframes k-roll-head { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+
+  .figure[data-pose="tuck"] #headGroup { animation: k-tuck 3.4s ease-in-out infinite; }
+  .figure[data-pose="tuck"] #faceGroup { animation: k-tuck-face 3.4s ease-in-out infinite; }
+  @keyframes k-tuck { 0%, 100% { transform: none; } 30%, 65% { transform: translateY(6px) scale(0.97); } }
+  @keyframes k-tuck-face { 0%, 100% { transform: none; } 30%, 65% { transform: translateY(3px); } }
+
+  .figure[data-pose="rotL"] #faceGroup { animation: k-rot-l 4s ease-in-out infinite; }
+  .figure[data-pose="rotL"] #headGroup { animation: k-rot-head-l 4s ease-in-out infinite; }
+  .figure[data-pose="rotR"] #faceGroup { animation: k-rot-r 4s ease-in-out infinite; }
+  .figure[data-pose="rotR"] #headGroup { animation: k-rot-head-r 4s ease-in-out infinite; }
+  @keyframes k-rot-l { 0%, 100% { transform: none; } 30%, 72% { transform: translateX(-16px); } }
+  @keyframes k-rot-r { 0%, 100% { transform: none; } 30%, 72% { transform: translateX(16px); } }
+  @keyframes k-rot-head-l { 0%, 100% { transform: none; } 30%, 72% { transform: rotate(-3deg) scaleX(0.96); } }
+  @keyframes k-rot-head-r { 0%, 100% { transform: none; } 30%, 72% { transform: rotate(3deg) scaleX(0.96); } }
+
+  .figure[data-pose="tiltL"] #headGroup { animation: k-tilt-l 4s ease-in-out infinite; }
+  .figure[data-pose="tiltR"] #headGroup { animation: k-tilt-r 4s ease-in-out infinite; }
+  @keyframes k-tilt-l { 0%, 100% { transform: rotate(0deg); } 32%, 72% { transform: rotate(-22deg); } }
+  @keyframes k-tilt-r { 0%, 100% { transform: rotate(0deg); } 32%, 72% { transform: rotate(22deg); } }
+
+  /* assisted trap stretch: move into the tilt and hold (arm rests on head) */
+  .figure[data-pose="trapL"] #headGroup { animation: k-trap-l 1.6s ease-in-out forwards; }
+  .figure[data-pose="trapR"] #headGroup { animation: k-trap-r 1.6s ease-in-out forwards; }
+  @keyframes k-trap-l { from { transform: rotate(0deg); } to { transform: rotate(-24deg); } }
+  @keyframes k-trap-r { from { transform: rotate(0deg); } to { transform: rotate(24deg); } }
+
+  .figure[data-pose="levL"] #headGroup { animation: k-lev-l 4.2s ease-in-out infinite; }
+  .figure[data-pose="levL"] #faceGroup { animation: k-lev-face-l 4.2s ease-in-out infinite; }
+  .figure[data-pose="levR"] #headGroup { animation: k-lev-r 4.2s ease-in-out infinite; }
+  .figure[data-pose="levR"] #faceGroup { animation: k-lev-face-r 4.2s ease-in-out infinite; }
+  @keyframes k-lev-l { 0%, 100% { transform: none; } 32%, 72% { transform: rotate(-14deg) translateY(8px); } }
+  @keyframes k-lev-r { 0%, 100% { transform: none; } 32%, 72% { transform: rotate(14deg) translateY(8px); } }
+  @keyframes k-lev-face-l { 0%, 100% { transform: none; } 32%, 72% { transform: translate(-10px, 8px); } }
+  @keyframes k-lev-face-r { 0%, 100% { transform: none; } 32%, 72% { transform: translate(10px, 8px); } }
+
+  .figure[data-pose="down"] #headGroup { animation: k-down 3.8s ease-in-out infinite; }
+  .figure[data-pose="down"] #faceGroup { animation: k-down-face 3.8s ease-in-out infinite; }
+  @keyframes k-down { 0%, 100% { transform: none; } 30%, 70% { transform: translateY(10px) scale(1, 0.94); } }
+  @keyframes k-down-face { 0%, 100% { transform: none; } 30%, 70% { transform: translateY(10px); } }
+
+  .figure[data-pose="up"] #headGroup { animation: k-up 3.8s ease-in-out infinite; }
+  .figure[data-pose="up"] #faceGroup { animation: k-up-face 3.8s ease-in-out infinite; }
+  @keyframes k-up { 0%, 100% { transform: none; } 30%, 70% { transform: translateY(-6px) scale(1, 1.03); } }
+  @keyframes k-up-face { 0%, 100% { transform: none; } 30%, 70% { transform: translateY(-8px); } }
+
+  .figure[data-pose="squeeze"] #shoulderGroup { animation: k-squeeze 3s ease-in-out infinite; }
+  @keyframes k-squeeze { 0%, 100% { transform: none; } 30%, 65% { transform: scale(0.92, 1.05); } }
+
+  /* direction hint arrow that pulses alongside the demo */
+  #hintArrow { opacity: 0; transition: opacity .5s; transform-box: fill-box; transform-origin: 50% 50%; }
+  .figure[data-hint] #hintArrow { opacity: 1; animation: k-hint 2s ease-in-out infinite; }
+  @keyframes k-hint { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+
+  .exercise-name { font-size: 1.35rem; font-weight: 700; margin-bottom: 4px; }
+  .step-label {
+    font-size: 1.05rem; color: var(--accent-deep); font-weight: 600;
+    min-height: 1.5em; margin-bottom: 2px;
+  }
+  .instruction {
+    color: var(--muted); font-size: 0.95rem; max-width: 420px;
+    margin: 0 auto 18px; min-height: 3.2em; line-height: 1.45;
+  }
+
+  .timer-wrap { position: relative; width: 190px; height: 190px; margin: 0 auto 20px; }
+  .timer-wrap svg { transform: rotate(-90deg); }
+  .ring-track { fill: none; stroke: var(--ring-track); stroke-width: 12; }
+  .ring-fill {
+    fill: none; stroke: var(--accent); stroke-width: 12; stroke-linecap: round;
+    transition: stroke-dashoffset 0.95s linear, stroke 0.4s;
+  }
+  .ring-fill.warn { stroke: var(--warn); }
+
+  /* rest / pause steps get a calm blue treatment so they read differently */
+  .session.resting .ring-fill { stroke: var(--rest); }
+  .session.resting .ring-fill.warn { stroke: var(--warn); }
+  .session.resting .step-label { color: var(--rest-deep); }
+  .session.resting .secs { color: var(--rest-deep); }
+  .timer-num {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  .timer-num .secs { font-size: 3.2rem; font-weight: 800; letter-spacing: -0.03em; }
+  .timer-num .sub { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+
+  .controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  button {
+    font: inherit; border: none; cursor: pointer; border-radius: 999px;
+    padding: 12px 22px; font-weight: 600; transition: transform .08s, background .2s, box-shadow .2s;
+  }
+  button:active { transform: scale(0.96); }
+  .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 6px 16px rgba(14,143,131,.35); }
+  .btn-primary:hover { background: var(--accent-deep); }
+  .btn-ghost { background: var(--accent-soft); color: var(--accent-deep); }
+  .btn-ghost:hover { background: #c4e6e1; }
+  .btn-plain { background: transparent; color: var(--muted); }
+  .btn-plain:hover { color: var(--ink); }
+  button:disabled { opacity: .4; cursor: default; }
+
+  .overall { margin-top: 22px; }
+  .overall-bar {
+    height: 8px; background: var(--ring-track); border-radius: 99px; overflow: hidden;
+  }
+  .overall-bar > div {
+    height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), #35b5a8);
+    border-radius: 99px; transition: width .6s;
+  }
+  .overall-label { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
+
+  /* ---------- playlist ---------- */
+  .playlist h2 { font-size: 1rem; margin-bottom: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; }
+  .ex-item {
+    display: flex; align-items: center; gap: 12px; padding: 10px 12px;
+    border-radius: 12px; margin-bottom: 4px; transition: background .25s;
+  }
+  .ex-item .dot {
+    width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+    background: var(--ring-track); color: var(--muted);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; font-weight: 700; transition: all .25s;
+  }
+  .ex-item .meta { flex: 1; min-width: 0; }
+  .ex-item .meta .n { font-weight: 600; font-size: 0.92rem; }
+  .ex-item .meta .d { font-size: 0.78rem; color: var(--muted); }
+  .ex-item.active { background: var(--accent-soft); }
+  .ex-item.active .dot { background: var(--accent); color: #fff; }
+  .ex-item.done .dot { background: var(--accent-deep); color: #fff; }
+  .ex-item.done .meta .n { color: var(--muted); text-decoration: line-through; }
+
+  .tips {
+    margin-top: 16px; background: #fdf6ee; border-radius: 12px; padding: 14px 16px;
+    font-size: 0.83rem; color: #8a6a45; line-height: 1.5;
+  }
+  .tips b { color: #6e5232; }
+
+  /* ---------- finish overlay ---------- */
+  .finish {
+    position: fixed; inset: 0; background: rgba(20,50,54,.45); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center; z-index: 50; padding: 20px;
+  }
+  .finish.show { display: flex; }
+  .finish-card {
+    background: var(--card); border-radius: 24px; padding: 40px 36px; text-align: center;
+    max-width: 380px; box-shadow: 0 24px 60px rgba(0,0,0,.25); animation: pop .4s cubic-bezier(.2,1.4,.4,1);
+  }
+  @keyframes pop { from { transform: scale(.8); opacity: 0; } }
+  .finish-card .emoji { font-size: 3rem; }
+  .finish-card h2 { margin: 10px 0 6px; }
+  .finish-card p { color: var(--muted); font-size: 0.93rem; margin-bottom: 20px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Neck <span>Relief</span></h1>
+    <p>A gentle guided routine for stiff neck — about 10 minutes, twice a day.</p>
+    <div class="stats">
+      <div class="stat">🔥 Streak: <b id="statStreak">0</b> days</div>
+      <div class="stat">✅ Sessions: <b id="statTotal">0</b></div>
+      <div class="stat">📅 Today: <b id="statToday">0</b></div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div class="card session">
+      <div class="figure-wrap">
+        <svg class="figure" viewBox="0 0 240 220" xmlns="http://www.w3.org/2000/svg">
+          <!-- shoulders / torso -->
+          <g id="shoulderGroup">
+            <path d="M40 220 C40 165 78 148 120 148 C162 148 200 165 200 220 Z" fill="#9fd6cf"/>
+          </g>
+          <!-- assisting arm (for assisted stretches) -->
+          <g id="armGroup">
+            <path d="M196 205 C205 168 185 120 152 96" stroke="#e8b98d" stroke-width="14" fill="none" stroke-linecap="round"/>
+            <circle cx="150" cy="93" r="11" fill="#e8b98d"/>
+          </g>
+          <!-- neck + head -->
+          <g id="headGroup">
+            <rect x="105" y="118" width="30" height="42" rx="12" fill="#efc9a2"/>
+            <ellipse cx="120" cy="82" rx="44" ry="50" fill="#f6d7b3"/>
+            <path d="M76 70 C80 34 160 34 164 70 C164 52 150 30 120 30 C90 30 76 52 76 70 Z" fill="#4a3b32"/>
+            <g id="faceGroup" style="transition: transform 1.1s cubic-bezier(.45,.05,.35,1);">
+              <circle id="eyeL" cx="103" cy="82" r="4.5" fill="#332720"/>
+              <circle id="eyeR" cx="137" cy="82" r="4.5" fill="#332720"/>
+              <path id="mouth" d="M108 106 Q120 114 132 106" stroke="#c98a6b" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+            </g>
+          </g>
+          <!-- direction hint arrow (flipped via JS for right-side steps) -->
+          <g id="hintArrow">
+            <path d="M150 24 Q120 4 90 24" stroke="#0e8f83" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path d="M90 24 L101 14 L100 27 Z" fill="#0e8f83"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="exercise-name" id="exName">Ready when you are</div>
+      <div class="step-label" id="stepLabel">&nbsp;</div>
+      <p class="instruction" id="instruction">Sit or stand tall, relax your shoulders, and press Start. Move slowly — a stretch should feel like gentle tension, never pain.</p>
+
+      <div class="timer-wrap">
+        <svg width="190" height="190" viewBox="0 0 190 190">
+          <circle class="ring-track" cx="95" cy="95" r="84"/>
+          <circle class="ring-fill" id="ringFill" cx="95" cy="95" r="84"
+                  stroke-dasharray="527.8" stroke-dashoffset="0"/>
+        </svg>
+        <div class="timer-num">
+          <div class="secs" id="secsNum">–</div>
+          <div class="sub" id="secsSub">seconds</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn-primary" id="btnMain">▶ Start Session</button>
+        <button class="btn-ghost" id="btnSkip" disabled>Skip ⟶</button>
+        <button class="btn-plain" id="btnRestart" disabled>↺ Restart</button>
+        <button class="btn-plain" id="btnSound" title="Toggle sound">🔊 Sound on</button>
+      </div>
+
+      <div class="overall">
+        <div class="overall-bar"><div id="overallFill"></div></div>
+        <div class="overall-label" id="overallLabel">8 exercises · ~8 min</div>
+      </div>
+    </div>
+
+    <div class="card playlist">
+      <h2>Today's Routine</h2>
+      <div id="exList"></div>
+      <div class="tips">
+        <b>Safety first:</b> never bounce or force a stretch. Stop if you feel sharp pain, dizziness, or tingling down your arms — those warrant a doctor's visit. Mild pulling tension is what you want.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="finish" id="finishOverlay">
+  <div class="finish-card">
+    <div class="emoji">🎉</div>
+    <h2>Session complete!</h2>
+    <p id="finishMsg">Nice work. Consistency beats intensity — come back this evening for round two.</p>
+    <button class="btn-primary" id="btnClose">Done</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------------- exercise data ----------------
+     Each exercise has steps: { label, secs, pose, say }
+     pose drives the SVG figure animation. */
+
+  const REP_PAUSE_SECS = 7;    // pause before every rep
+  const REST_AFTER_SECS = 10;  // rest after each exercise
+
+  function repSteps(count, holdSecs, holdLabel, pose) {
+    const steps = [];
+    for (let i = 1; i <= count; i++) {
+      steps.push({ label: `Get set — rep ${i}/${count} coming up`, secs: REP_PAUSE_SECS, pose: "neutral", isRest: true });
+      steps.push({ label: `${holdLabel} — rep ${i}/${count}`, secs: holdSecs, pose: pose });
+    }
+    return steps;
+  }
+
+  const EXERCISES = [
+    {
+      name: "Shoulder Rolls",
+      desc: "Warm-up. Roll your shoulders in slow, big circles. This loosens the trapezius muscles that pull on a stiff neck.",
+      steps: [
+        { label: "Roll shoulders backward, slow circles", secs: 20, pose: "roll" },
+        { label: "Now roll them forward", secs: 20, pose: "roll" },
+      ],
+    },
+    {
+      name: "Chin Tucks",
+      desc: "The #1 stiff-neck exercise. Glide your chin straight back (make a gentle double chin) — don't tilt down. You should feel the back of your neck lengthen.",
+      steps: repSteps(6, 5, "Tuck chin straight back & hold", "tuck"),
+    },
+    {
+      name: "Neck Rotation",
+      desc: "Slowly turn your head to look over your shoulder. Keep your chin level and shoulders square. Go only as far as comfortable.",
+      steps: [
+        { label: "Turn head LEFT and hold", secs: 15, pose: "rotL" },
+        { label: "Back to center, breathe", secs: 5, pose: "neutral" },
+        { label: "Turn head RIGHT and hold", secs: 15, pose: "rotR" },
+        { label: "Back to center, breathe", secs: 5, pose: "neutral" },
+        { label: "LEFT again — a little further if easy", secs: 15, pose: "rotL" },
+        { label: "Center", secs: 5, pose: "neutral" },
+        { label: "RIGHT again — gently", secs: 15, pose: "rotR" },
+      ],
+    },
+    {
+      name: "Side Tilt (Ear to Shoulder)",
+      desc: "Drop your ear toward your shoulder without lifting that shoulder. You'll feel the stretch along the opposite side of your neck.",
+      steps: [
+        { label: "Tilt LEFT ear to left shoulder", secs: 15, pose: "tiltL" },
+        { label: "Back to center", secs: 5, pose: "neutral" },
+        { label: "Tilt RIGHT ear to right shoulder", secs: 15, pose: "tiltR" },
+        { label: "Back to center", secs: 5, pose: "neutral" },
+        { label: "LEFT side once more", secs: 15, pose: "tiltL" },
+        { label: "Center", secs: 5, pose: "neutral" },
+        { label: "RIGHT side once more", secs: 15, pose: "tiltR" },
+      ],
+    },
+    {
+      name: "Assisted Upper-Trap Stretch",
+      desc: "Tilt your ear to your shoulder, then rest the same-side hand gently on your head. Let the arm's weight deepen the stretch — do NOT pull.",
+      steps: [
+        { label: "Tilt LEFT, hand rests on head", secs: 20, pose: "trapL" },
+        { label: "Release slowly, shake it out", secs: 6, pose: "neutral" },
+        { label: "Tilt RIGHT, hand rests on head", secs: 20, pose: "trapR" },
+        { label: "Release slowly", secs: 6, pose: "neutral" },
+      ],
+    },
+    {
+      name: "Levator Scapulae Stretch",
+      desc: "Turn your head 45° to one side, then look down toward your armpit. This targets the deep muscle that's usually the culprit in a stiff neck.",
+      steps: [
+        { label: "Turn 45° LEFT, look down to armpit", secs: 20, pose: "levL" },
+        { label: "Back to center", secs: 6, pose: "neutral" },
+        { label: "Turn 45° RIGHT, look down to armpit", secs: 20, pose: "levR" },
+        { label: "Back to center", secs: 6, pose: "neutral" },
+      ],
+    },
+    {
+      name: "Flexion & Extension",
+      desc: "Chin toward chest to stretch the back of the neck, then look up gently to the ceiling. Keep movements slow and controlled.",
+      steps: [
+        { label: "Lower chin toward chest", secs: 15, pose: "down" },
+        { label: "Return to neutral", secs: 4, pose: "neutral" },
+        { label: "Look up gently at the ceiling", secs: 12, pose: "up" },
+        { label: "Return to neutral", secs: 4, pose: "neutral" },
+        { label: "Chin to chest once more", secs: 15, pose: "down" },
+      ],
+    },
+    {
+      name: "Shoulder Blade Squeezes",
+      desc: "Finish by squeezing your shoulder blades together and down, like pinching a pencil between them. Great for the posture that caused the stiffness.",
+      steps: repSteps(5, 6, "Squeeze blades together & hold", "squeeze"),
+    },
+  ];
+
+  const GET_READY_SECS = 5;
+
+  /* ---------------- figure poses ----------------
+     Poses are driven by CSS keyframe animations keyed off the
+     data-pose attribute on the SVG (see the stylesheet). JS only
+     picks the pose, toggles the assisting arm, and aims the hint arrow. */
+  const figEl = document.querySelector("svg.figure");
+  const armEl = document.getElementById("armGroup");
+  const hintEl = document.getElementById("hintArrow");
+
+  const ARM_POSES = { trapL: "", trapR: "scaleX(-1)" };
+  const HINT_POSES = {
+    rotL: "", tiltL: "", levL: "", trapL: "",
+    rotR: "scaleX(-1)", tiltR: "scaleX(-1)", levR: "scaleX(-1)", trapR: "scaleX(-1)",
+  };
+
+  function setPose(name) {
+    figEl.setAttribute("data-pose", name);
+    armEl.style.opacity = name in ARM_POSES ? "1" : "0";
+    armEl.style.transform = ARM_POSES[name] || "";
+    if (name in HINT_POSES) {
+      figEl.setAttribute("data-hint", "1");
+      hintEl.style.transform = HINT_POSES[name];
+    } else {
+      figEl.removeAttribute("data-hint");
+    }
+  }
+  setPose("neutral");
+
+  /* ---------------- audio cues ---------------- */
+  let audioCtx = null;
+  let soundOn = true;
+  function beep(freq, dur, delay, vol) {
+    if (!soundOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const t = audioCtx.currentTime + (delay || 0);
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.frequency.value = freq;
+      osc.type = "sine";
+      gain.gain.setValueAtTime(0, t);
+      gain.gain.linearRampToValueAtTime(vol || 0.25, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + dur + 0.05);
+    } catch (e) { /* audio unavailable */ }
+  }
+  const cueStep = () => beep(660, 0.18);
+  const cueRest = () => { beep(392, 0.25, 0, 0.18); beep(330, 0.35, 0.28, 0.15); };
+  const cueExercise = () => { beep(520, 0.15); beep(660, 0.15, 0.18); beep(880, 0.25, 0.36); };
+  const cueTick = () => beep(880, 0.07, 0, 0.12);
+  const cueDone = () => { [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.3, i * 0.18)); };
+
+  /* ---------------- build flat playlist ---------------- */
+  // Each entry: { exIndex, label, secs, pose, isGetReady }
+  const playlist = [];
+  EXERCISES.forEach((ex, i) => {
+    playlist.push({ exIndex: i, label: "Get ready…", secs: GET_READY_SECS, pose: "neutral", isGetReady: true });
+    ex.steps.forEach(s => playlist.push({ exIndex: i, label: s.label, secs: s.secs, pose: s.pose, isRest: s.isRest }));
+    if (i < EXERCISES.length - 1) {
+      playlist.push({ exIndex: i, label: "Rest — breathe, shake it loose", secs: REST_AFTER_SECS, pose: "neutral", isRest: true });
+    }
+  });
+  const totalSecs = playlist.reduce((a, s) => a + s.secs, 0);
+
+  /* ---------------- DOM refs ---------------- */
+  const $ = id => document.getElementById(id);
+  const exName = $("exName"), stepLabel = $("stepLabel"), instruction = $("instruction");
+  const secsNum = $("secsNum"), secsSub = $("secsSub"), ringFill = $("ringFill");
+  const btnMain = $("btnMain"), btnSkip = $("btnSkip"), btnRestart = $("btnRestart"), btnSound = $("btnSound");
+  const overallFill = $("overallFill"), overallLabel = $("overallLabel");
+  const exList = $("exList"), finishOverlay = $("finishOverlay");
+  const sessionCard = document.querySelector(".card.session");
+  const RING_LEN = 527.8;
+
+  /* ---------------- playlist sidebar ---------------- */
+  function exerciseDuration(i) {
+    return playlist.filter(s => s.exIndex === i).reduce((a, s) => a + s.secs, 0);
+  }
+  EXERCISES.forEach((ex, i) => {
+    const div = document.createElement("div");
+    div.className = "ex-item";
+    div.id = "exItem" + i;
+    const mins = Math.round(exerciseDuration(i) / 60 * 10) / 10;
+    div.innerHTML = `<div class="dot">${i + 1}</div>
+      <div class="meta"><div class="n">${ex.name}</div><div class="d">~${mins} min</div></div>`;
+    exList.appendChild(div);
+  });
+  overallLabel.textContent = `${EXERCISES.length} exercises · ~${Math.round(totalSecs / 60)} min total`;
+
+  /* ---------------- stats (localStorage) ---------------- */
+  const LS_KEY = "neckReliefStats";
+  function loadStats() {
+    try { return JSON.parse(localStorage.getItem(LS_KEY)) || {}; } catch (e) { return {}; }
+  }
+  function renderStats() {
+    const s = loadStats();
+    const today = new Date().toISOString().slice(0, 10);
+    $("statStreak").textContent = s.streak || 0;
+    $("statTotal").textContent = s.total || 0;
+    $("statToday").textContent = (s.lastDate === today ? s.todayCount : 0) || 0;
+  }
+  function recordSession() {
+    const s = loadStats();
+    const today = new Date().toISOString().slice(0, 10);
+    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    if (s.lastDate === today) {
+      s.todayCount = (s.todayCount || 0) + 1;
+    } else {
+      s.streak = (s.lastDate === yesterday) ? (s.streak || 0) + 1 : 1;
+      s.todayCount = 1;
+    }
+    s.lastDate = today;
+    s.total = (s.total || 0) + 1;
+    localStorage.setItem(LS_KEY, JSON.stringify(s));
+    renderStats();
+    return s;
+  }
+  renderStats();
+
+  /* ---------------- session engine ---------------- */
+  let idx = -1;          // current playlist index
+  let remaining = 0;     // seconds left in current step
+  let elapsed = 0;       // total elapsed seconds
+  let timer = null;
+  let state = "idle";    // idle | running | paused | done
+
+  function setRing(frac, warn) {
+    ringFill.style.strokeDashoffset = String(RING_LEN * (1 - frac));
+    ringFill.classList.toggle("warn", !!warn);
+  }
+
+  function renderStep() {
+    const step = playlist[idx];
+    const ex = EXERCISES[step.exIndex];
+    exName.textContent = ex.name;
+    stepLabel.textContent = step.label;
+    instruction.textContent = ex.desc;
+    secsNum.textContent = remaining;
+    secsSub.textContent = step.isRest ? "rest" : "seconds";
+    sessionCard.classList.toggle("resting", !!step.isRest);
+    setPose(step.isGetReady ? "neutral" : step.pose);
+
+    document.querySelectorAll(".ex-item").forEach((el, i) => {
+      el.classList.toggle("active", i === step.exIndex);
+      el.classList.toggle("done", i < step.exIndex);
+    });
+    overallFill.style.width = (elapsed / totalSecs * 100) + "%";
+  }
+
+  function advance() {
+    idx++;
+    if (idx >= playlist.length) return finishSession();
+    const step = playlist[idx];
+    remaining = step.secs;
+    if (step.isGetReady) { cueExercise(); } else if (step.isRest) { cueRest(); } else { cueStep(); }
+    renderStep();
+    setRing(1, false);
+  }
+
+  function tick() {
+    remaining--;
+    elapsed++;
+    if (remaining <= 0) { advance(); return; }
+    const step = playlist[idx];
+    secsNum.textContent = remaining;
+    setRing(remaining / step.secs, remaining <= 3);
+    if (remaining <= 3) cueTick();
+    overallFill.style.width = (elapsed / totalSecs * 100) + "%";
+  }
+
+  function startSession() {
+    idx = -1; elapsed = 0; state = "running";
+    btnMain.textContent = "⏸ Pause";
+    btnSkip.disabled = false; btnRestart.disabled = false;
+    advance();
+    timer = setInterval(tick, 1000);
+  }
+
+  function pauseSession() {
+    state = "paused";
+    clearInterval(timer);
+    btnMain.textContent = "▶ Resume";
+    secsSub.textContent = "paused";
+  }
+
+  function resumeSession() {
+    state = "running";
+    btnMain.textContent = "⏸ Pause";
+    secsSub.textContent = playlist[idx].isRest ? "rest" : "seconds";
+    timer = setInterval(tick, 1000);
+  }
+
+  function skipStep() {
+    if (state !== "running" && state !== "paused") return;
+    // count skipped seconds as elapsed so the progress bar stays honest
+    elapsed += remaining;
+    advance();
+  }
+
+  function resetToIdle() {
+    clearInterval(timer);
+    state = "idle"; idx = -1; elapsed = 0;
+    btnMain.textContent = "▶ Start Session";
+    btnSkip.disabled = true; btnRestart.disabled = true;
+    exName.textContent = "Ready when you are";
+    stepLabel.innerHTML = "&nbsp;";
+    instruction.textContent = "Sit or stand tall, relax your shoulders, and press Start. Move slowly — a stretch should feel like gentle tension, never pain.";
+    secsNum.textContent = "–"; secsSub.textContent = "seconds";
+    sessionCard.classList.remove("resting");
+    setRing(1, false); setPose("neutral");
+    overallFill.style.width = "0%";
+    document.querySelectorAll(".ex-item").forEach(el => el.classList.remove("active", "done"));
+  }
+
+  function finishSession() {
+    clearInterval(timer);
+    state = "done";
+    sessionCard.classList.remove("resting");
+    cueDone();
+    const s = recordSession();
+    const msgs = [
+      "Nice work. Consistency beats intensity — come back this evening for round two.",
+      `That's ${s.total} total sessions. Your neck thanks you.`,
+      `Day streak: ${s.streak}. Keep it rolling — twice daily works best.`,
+    ];
+    $("finishMsg").textContent = msgs[s.total % msgs.length];
+    finishOverlay.classList.add("show");
+    document.querySelectorAll(".ex-item").forEach(el => { el.classList.add("done"); el.classList.remove("active"); });
+    overallFill.style.width = "100%";
+  }
+
+  /* ---------------- wire up ---------------- */
+  btnMain.addEventListener("click", () => {
+    if (state === "idle" || state === "done") startSession();
+    else if (state === "running") pauseSession();
+    else if (state === "paused") resumeSession();
+  });
+  btnSkip.addEventListener("click", skipStep);
+  btnRestart.addEventListener("click", resetToIdle);
+  btnSound.addEventListener("click", () => {
+    soundOn = !soundOn;
+    btnSound.textContent = soundOn ? "🔊 Sound on" : "🔇 Muted";
+  });
+  $("btnClose").addEventListener("click", () => {
+    finishOverlay.classList.remove("show");
+    resetToIdle();
+  });
+
+  // keyboard: space = start/pause, s = skip
+  document.addEventListener("keydown", e => {
+    if (e.code === "Space" && e.target === document.body) { e.preventDefault(); btnMain.click(); }
+    if (e.key === "s" || e.key === "S") btnSkip.click();
+  });
+})();
+</script>
+</body>
+</html>
